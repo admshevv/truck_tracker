@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'truck.dart';
 
 // Pops true when the user wants to edit the truck.
@@ -32,13 +33,16 @@ class _DetailsPageState extends State<DetailsPage> {
   Widget build(BuildContext context) {
     final t = widget.truck;
     return Scaffold(
-      appBar: AppBar(title: Text(t.plate), actions: [
-        IconButton(
-          tooltip: 'Edit',
-          icon: const Icon(Icons.edit),
-          onPressed: () => Navigator.pop(context, true),
-        ),
-      ]),
+      appBar: AppBar(
+        title: Text(t.plate),
+        actions: [
+          IconButton(
+            tooltip: 'Edit',
+            icon: const Icon(Icons.edit),
+            onPressed: () => Navigator.pop(context, true),
+          ),
+        ],
+      ),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -47,20 +51,25 @@ class _DetailsPageState extends State<DetailsPage> {
             padding: const EdgeInsets.all(20),
             children: [
               Card(
-                child: Column(children: [
-                  ListTile(
+                child: Column(
+                  children: [
+                    ListTile(
                       leading: const Icon(Icons.person),
                       title: Text(t.driver),
-                      subtitle: const Text('Driver')),
-                  ListTile(
+                      subtitle: const Text('Driver'),
+                    ),
+                    ListTile(
                       leading: const Icon(Icons.route),
                       title: Text(t.route),
-                      subtitle: const Text('Route')),
-                  ListTile(
+                      subtitle: const Text('Route'),
+                    ),
+                    ListTile(
                       leading: const Icon(Icons.info),
                       title: Text(t.status),
-                      subtitle: const Text('Status')),
-                ]),
+                      subtitle: const Text('Status'),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 20),
               TextField(
@@ -69,7 +78,9 @@ class _DetailsPageState extends State<DetailsPage> {
                 decoration: InputDecoration(
                   labelText: 'Log a trip',
                   suffixIcon: IconButton(
-                      icon: const Icon(Icons.add), onPressed: _add),
+                    icon: const Icon(Icons.add),
+                    onPressed: _add,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),

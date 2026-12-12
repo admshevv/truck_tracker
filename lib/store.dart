@@ -1,41 +1,45 @@
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'truck.dart';
 
-// Practice storage only: passwords are saved as plain text.
 class Store {
-  static Future<Map<String, dynamic>> _users() async {
-    final p = await SharedPreferences.getInstance();
-    return jsonDecode(p.getString('users') ?? '{}');
+  static final _auth = FirebaseAuth.instance;
+
+  static DocumentReference<Map<String, dynamic>> get _doc => FirebaseFirestore
+      .instance
+      .collection('users')
+      .doc(_auth.currentUser!.uid);
+
+  // Both return the user's name and throw FirebaseAuthException on failure.
+  static Future<String> register(String name, String email, String pass) async {
+    final result = await _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: pass,
+    );
+    await result.user!.updateDisplayName(name);
+    return name;
   }
 
-  // Returns false if the email is already registered.
-  static Future<bool> register(String name, String email, String pass) async {
-    final users = await _users();
-    if (users.containsKey(email)) return false;
-    users[email] = {'name': name, 'password': pass};
-    final p = await SharedPreferences.getInstance();
-    await p.setString('users', jsonEncode(users));
-    return true;
+  static Future<String> login(String email, String pass) async {
+    final result = await _auth.signInWithEmailAndPassword(
+      email: email,
+      password: pass,
+    );
+    return result.user!.displayName ?? email;
   }
 
-  // Returns the user's name, or null if the login is wrong.
-  static Future<String?> login(String email, String pass) async {
-    final user = (await _users())[email];
-    if (user == null || user['password'] != pass) return null;
-    return user['name'];
-  }
+  static Future<void> logout() => _auth.signOut();
 
   static Future<List<Truck>> loadTrucks(String email) async {
-    final p = await SharedPreferences.getInstance();
-    final List list = jsonDecode(p.getString('trucks_$email') ?? '[]');
-    return list.map((j) => Truck.fromJson(j)).toList();
+    final data = (await _doc.get()).data();
+    final List list = data?['trucks'] ?? [];
+    return list
+        .map((j) => Truck.fromJson(Map<String, dynamic>.from(j)))
+        .toList();
   }
 
-  static Future<void> saveTrucks(String email, List<Truck> trucks) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setString('trucks_$email', jsonEncode(trucks));
-  }
+  static Future<void> saveTrucks(String email, List<Truck> trucks) => _doc.set({
+    'trucks': [for (final t in trucks) t.toJson()],
+  });
 }

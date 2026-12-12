@@ -39,18 +39,31 @@ class _DashboardPageState extends State<DashboardPage> {
   String _query = '';
   String _filter = 'All';
   int _tab = 0;
+  bool _loaded = false; // blocks saving over data we never read
 
   @override
   void initState() {
     super.initState();
-    Store.loadTrucks(widget.email).then((list) {
-      if (mounted) setState(() => _trucks = list);
-    });
+    Store.loadTrucks(widget.email)
+        .then((list) {
+          if (!mounted) return;
+          setState(() {
+            _trucks = list;
+            _loaded = true;
+          });
+        })
+        .catchError((e) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Could not load trucks: $e')));
+        });
   }
 
   int _count(String s) => _trucks.where((t) => t.status == s).length;
 
   Future<void> _open([Truck? truck]) async {
+    if (!_loaded) return;
     final result = await Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => AddTruckPage(truck: truck)),
@@ -340,10 +353,14 @@ class _DashboardPageState extends State<DashboardPage> {
           IconButton(
             tooltip: 'Sign out',
             icon: const Icon(Icons.logout),
-            onPressed: () => Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const SignInPage()),
-            ),
+            onPressed: () async {
+              await Store.logout();
+              if (!context.mounted) return;
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const SignInPage()),
+              );
+            },
           ),
         ],
       ),

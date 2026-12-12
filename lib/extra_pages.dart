@@ -1,5 +1,7 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import 'truck.dart';
 
 class DriversView extends StatelessWidget {
@@ -40,15 +42,18 @@ class ReportsView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const Text('Fleet status',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+        const Text(
+          'Fleet status',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+        ),
         const SizedBox(height: 24),
         Center(
           child: CustomPaint(
             size: const Size(220, 220),
-            painter: _Donut(
-                [for (final s in statuses) (_count(s), colors[s]!)]),
+            painter: _Donut([
+              for (final s in statuses) (_count(s), colors[s]!),
+            ]),
           ),
         ),
         const SizedBox(height: 24),
@@ -61,8 +66,9 @@ class ReportsView extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.timeline),
           title: const Text('Trips logged'),
-          trailing:
-              Text('${trucks.fold<int>(0, (sum, t) => sum + t.trips.length)}'),
+          trailing: Text(
+            '${trucks.fold<int>(0, (sum, t) => sum + t.trips.length)}',
+          ),
         ),
       ],
     );

@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'dashboard_page.dart';
@@ -33,14 +34,16 @@ class _SignInPageState extends State<SignInPage> {
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     final email = _email.text.trim().toLowerCase();
-    if (_register &&
-        !await Store.register(_name.text.trim(), email, _pass.text)) {
-      if (mounted) _say('That email is already registered');
+    final String name;
+    try {
+      name = _register
+          ? await Store.register(_name.text.trim(), email, _pass.text)
+          : await Store.login(email, _pass.text);
+    } on FirebaseAuthException catch (e) {
+      if (mounted) _say(e.message ?? e.code);
       return;
     }
-    final name = await Store.login(email, _pass.text);
     if (!mounted) return;
-    if (name == null) return _say('Wrong email or password');
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
